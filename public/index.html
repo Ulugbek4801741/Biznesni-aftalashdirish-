@@ -66,7 +66,37 @@
 
 <section class="view" id="view-assistant"><div class="pagehead"><div><div class="eyebrow">BIZNES AI AGENT</div><h1>AI yordamchi</h1><div class="sub">Savol yozing yoki ovoz orqali kiriting. Javoblar hozircha qoidaviy demo yordamchidan keladi.</div></div></div><div class="chatlayout"><section class="card"><div class="cardhead"><h2>Yozma va ovozli muloqot</h2><span class="status off">DEMO AI</span></div><div class="messages" id="messages" aria-live="polite"><div class="msg bot">Assalomu alaykum! Men BIZNES AI prototip yordamchisiman. Moliya, ishlab chiqarish, xarid yoki integratsiyalar haqida savol bering.</div></div><div class="chatbar"><input id="chatInput" placeholder="Savolingizni yozing…" onkeydown="if(event.key==='Enter')sendChat()"><button class="btn primary" onclick="sendChat()">Yuborish</button><button class="btn" id="voiceBtn" onclick="startVoice()">🎙</button><button class="btn" onclick="speakLast()">🔊</button></div><div class="voicehint" id="voiceStatus">Ovozli funksiya brauzer qo‘llab-quvvatlashi va mikrofon ruxsatiga bog‘liq.</div></section><aside class="card"><div class="cardhead"><h2>Tezkor savollar</h2></div><div class="quick"><button onclick="ask('30 kunlik ishlab chiqarish rejasini tushuntir')">30 kunlik reja</button><button onclick="ask('Qaysi xomashyoni xarid qilish kerak?')">Xomashyo ehtiyoji</button><button onclick="ask('Moliya modulini qanday ulaymiz?')">Moliya integratsiyasi</button><button onclick="ask('Global yetkazib beruvchilarni qanday solishtiramiz?')">Global sourcing</button></div><div class="notice" style="margin-top:14px;margin-bottom:0">Haqiqiy AI modeli va korxona maxfiy ma’lumotlari ulanmagan.</div></aside></div></section>
 
-<section class="view" id="view-integrations"><div class="pagehead"><div><div class="eyebrow">API VA TASHQI XIZMATLAR</div><h1>Ulash markazi</h1><div class="sub">Korxonangizdagi mavjud tizimlarni bir platformaga bog‘lash uchun katalog.</div></div></div><div class="notice">Barcha servislar hozir ULANMAGAN. Rasmiy API/OAuth ruxsati, hisob egasining roziligi, maxfiy kalitlarni xavfsiz saqlash va test sinxronlash talab qilinadi.</div><div class="integrationgrid" id="integrations"></div></section>
+<section class="view" id="view-integrations">
+<div class="pagehead"><div><div class="eyebrow">UNIVERSAL APP CONNECTOR</div><h1>Ulash markazi</h1><div class="sub">Android, iPhone/iOS, Windows, macOS, Linux ilovalari va istalgan web-sayt yoki API xizmatini ulash uchun yagona boshqaruv joyi.</div></div></div>
+<div class="notice"><b>Muhim:</b> katalogga qo‘shish hali ilovaga kirish huquqini bermaydi. Haqiqiy ulanish uchun xizmatning rasmiy API/OAuth, SDK yoki kompyuter agenti kerak. Har bir ruxsat alohida tasdiqlanadi; parol yoki maxfiy kalitni bu sahifaga yozmang.</div>
+<div class="grid" style="margin-bottom:14px">
+<div class="card"><div class="metric-top">Platformalar <span class="metric-icon">▦</span></div><div class="value">5+</div><div class="delta">Android · iOS · Windows · macOS · Linux · Web</div></div>
+<div class="card"><div class="metric-top">Ruxsat modeli <span class="metric-icon">🔐</span></div><div class="value">4 daraja</div><div class="delta">Faqat ko‘rishdan boshqaruvgacha</div></div>
+<div class="card"><div class="metric-top">Faol ulanishlar <span class="metric-icon">⛓</span></div><div class="value">0</div><div class="delta">Hozircha haqiqiy OAuth/API ulanmagan</div></div>
+<div class="card"><div class="metric-top">Xavfsizlik <span class="metric-icon">✓</span></div><div class="value">Tasdiq bilan</div><div class="delta">Minimal huquq va audit talabi</div></div>
+</div>
+<section class="card" style="margin-bottom:14px">
+<div class="cardhead"><h2>Yangi ilova yoki sayt qo‘shish</h2><span>Ulanish konfiguratsiyasi qoralamasi</span></div>
+<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+<label style="font-size:11px;color:#536078">Nomi<input id="connectorName" placeholder="Masalan: Telegram, 1C, CRM yoki mening saytım" style="display:block;width:100%;margin-top:6px;padding:11px;border:1px solid var(--line);border-radius:9px"></label>
+<label style="font-size:11px;color:#536078">Platforma<select id="connectorPlatform" style="display:block;width:100%;margin-top:6px;padding:11px;border:1px solid var(--line);border-radius:9px;background:white"><option>Android ilova</option><option>iPhone / iOS ilova</option><option>Windows dasturi</option><option>macOS dasturi</option><option>Linux dasturi</option><option>Web sayt</option><option>REST API / Webhook</option><option>Boshqa</option></select></label>
+<label style="font-size:11px;color:#536078">Sayt yoki API manzili (ixtiyoriy)<input id="connectorUrl" type="url" placeholder="https://example.com yoki API manzili" style="display:block;width:100%;margin-top:6px;padding:11px;border:1px solid var(--line);border-radius:9px"></label>
+<label style="font-size:11px;color:#536078">Ulanish usuli<select id="connectorMethod" style="display:block;width:100%;margin-top:6px;padding:11px;border:1px solid var(--line);border-radius:9px;background:white"><option>OAuth 2.0 / OpenID Connect</option><option>Rasmiy REST API</option><option>Webhook</option><option>SDK / Deep link</option><option>Windows / Linux agent</option><option>Hozircha noma’lum — tekshirish kerak</option></select></label>
+</div>
+<div style="font-size:11px;font-weight:700;margin:17px 0 9px">BIZNES AI ga beriladigan foydalanish huquqlari</div>
+<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+<label class="integration"><input type="checkbox" name="connectorScope" value="read" checked><span><b>Faqat ko‘rish</b><small>Ma’lumot, xabar, fayl va holatlarni o‘qish.</small></span></label>
+<label class="integration"><input type="checkbox" name="connectorScope" value="write"><span><b>Yaratish va tahrirlash</b><small>Ruxsat berilgan yozuv va fayllarni yaratish/tahrirlash.</small></span></label>
+<label class="integration"><input type="checkbox" name="connectorScope" value="send"><span><b>Xabar yuborish</b><small>Foydalanuvchi nomidan xabar yoki bildirishnoma yuborish.</small></span></label>
+<label class="integration"><input type="checkbox" name="connectorScope" value="manage"><span><b>Boshqarish</b><small>Ilova sozlamalari yoki ish jarayonlarini boshqarish — faqat API ruxsat bersa.</small></span></label>
+</div>
+<div class="notice" style="margin-top:13px;margin-bottom:0">Pul o‘tkazish, xaridni tasdiqlash, hisobni o‘chirish, parol o‘zgartirish, kamera/mikrofon va qurilma boshqaruvi kabi yuqori xavfli amallar uchun alohida tasdiq talab qilinadi.</div>
+<div class="actions" style="margin-top:13px"><button class="btn primary" onclick="createConnectorDraft()">+ Ulanish qoralamasini yaratish</button><button class="btn" onclick="clearConnectorForm()">Tozalash</button></div>
+<div id="connectorFeedback" class="sub" style="margin-top:10px" aria-live="polite"></div>
+</section>
+<section class="card" style="margin-bottom:14px"><div class="cardhead"><h2>Qo‘shilgan ulanish qoralamalari</h2><span id="connectorCount">0 ta</span></div><div id="connectorDrafts" class="sub">Hozircha qoralama yo‘q.</div></section>
+<section class="card" style="margin-bottom:14px"><div class="cardhead"><h2>Platformalar katalogi</h2><span>Ulash uchun rasmiy API talab qilinadi</span></div><div class="integrationgrid" id="integrations"></div></section>
+</section>
 
 <section class="view" id="view-reports"><div class="pagehead"><div><div class="eyebrow">BIZNES TAHLILI</div><h1>Hisobotlar</h1><div class="sub">Operatsion, ishlab chiqarish va ta’minot bo‘yicha demo hisobotlar.</div></div><button class="btn" onclick="load()">↻ Yangilash</button></div><section class="card"><div class="cardhead"><h2>30 kunlik rejalashtirish xulosasi</h2><span>Serverdan hisoblanadi</span></div><div id="reportBody">Yuklanmoqda…</div></section></section>
 <p class="foot">BIZNES AI prototip versiyasi. Demo ma’lumotlar server xotirasida saqlanadi va qayta ishga tushganda yo‘qolishi mumkin. Hozircha PostgreSQL, haqiqiy AI, bank, CRM, ERP, supplier, soliq, to‘lov va PLC/SCADA integratsiyalari mavjud emas.</p>
@@ -89,6 +119,29 @@ const platforms=[
 ];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>new Intl.NumberFormat("uz-UZ").format(n||0)+" so‘m";
+let connectorDrafts=[];
+function createConnectorDraft(){
+ const name=document.getElementById("connectorName").value.trim();
+ const platform=document.getElementById("connectorPlatform").value;
+ const url=document.getElementById("connectorUrl").value.trim();
+ const method=document.getElementById("connectorMethod").value;
+ const scopes=[...document.querySelectorAll('input[name="connectorScope"]:checked')].map(x=>x.value);
+ const feedback=document.getElementById("connectorFeedback");
+ if(!name){feedback.textContent="Ilova yoki sayt nomini kiriting.";return}
+ if(!scopes.length){feedback.textContent="Kamida bitta foydalanish huquqini tanlang.";return}
+ if(url){try{const parsed=new URL(url);if(!["http:","https:"].includes(parsed.protocol))throw Error();}catch(e){feedback.textContent="Manzil http:// yoki https:// bilan boshlanishi kerak.";return}}
+ const item={id:"draft-"+Date.now(),name,platform,url,method,scopes,status:"QORALAMA · HAQIQIY ULANISH EMAS"};
+ connectorDrafts.push(item);renderConnectorDrafts();
+ feedback.textContent="Qoralama ro‘yxatga qo‘shildi. Haqiqiy ulanish uchun API/OAuth sozlamasi va hisob egasining tasdig‘i hali kerak.";
+}
+function renderConnectorDrafts(){
+ const box=document.getElementById("connectorDrafts");
+ document.getElementById("connectorCount").textContent=connectorDrafts.length+" ta";
+ if(!connectorDrafts.length){box.textContent="Hozircha qoralama yo‘q.";return}
+ box.innerHTML=connectorDrafts.map((x,i)=>'<div class="integration" style="margin:8px 0"><div class="integrationlogo">'+(i+1)+'</div><div style="min-width:0"><b>'+esc(x.name)+'</b><small>'+esc(x.platform)+' · '+esc(x.method)+'<br>'+esc(x.url||"Manzil kiritilmagan")+'<br>Huquqlar: '+esc(x.scopes.join(", "))+'</small><span class="tag">● '+esc(x.status)+'</span></div><button class="btn" style="margin-left:auto" onclick="removeConnectorDraft(\''+x.id+'\')">O‘chirish</button></div>').join("");
+}
+function removeConnectorDraft(id){connectorDrafts=connectorDrafts.filter(x=>x.id!==id);renderConnectorDrafts()}
+function clearConnectorForm(){document.getElementById("connectorName").value="";document.getElementById("connectorUrl").value="";document.querySelectorAll('input[name="connectorScope"]').forEach(x=>x.checked=x.value==="read");document.getElementById("connectorFeedback").textContent=""}
 document.getElementById("integrations").innerHTML=platforms.map(p=>'<div class="integration"><div class="integrationlogo">'+p.mark+'</div><div><b>'+p.name+'</b><small>'+p.desc+'</small><span class="tag">● ULANMAGAN · API/OAuth kerak</span><br><a href="'+p.url+'" target="_blank" rel="noopener noreferrer">Rasmiy saytni ochish ↗</a></div></div>').join("");
 function showView(name){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="view-"+name));document.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("active",x.dataset.view===name));const active=document.querySelector('.sidebar [data-view="'+name+'"]');document.getElementById("crumb").textContent=active?active.textContent.trim():({assistant:"AI yordamchi",integrations:"Ulash markazi",overview:"Umumiy ko‘rinish"}[name]||name);window.scrollTo({top:0,behavior:"smooth"});}
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
