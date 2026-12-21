@@ -197,3 +197,15 @@ Xarid jarayoni holatlari: `draft` → `supplier_quotes_collected` → `compariso
 Rollar: korxona egasi/rahbar, moliya tasdiqlovchisi, xarid menejeri, buxgalter, omborchi, ishlab chiqarish menejeri va faqat ko‘ruvchi auditor. Har bir rolga alohida ko‘rish, tahrirlash, tasdiqlash va bajarish huquqi beriladi. Katta to‘lovlar uchun ikki bosqichli tasdiq, ko‘p faktorli autentifikatsiya, limitlar, idempotent buyurtma raqami, o‘zgarmas audit jurnali va favqulodda to‘xtatish mexanizmi qo‘llanadi.
 
 **Hozirgi MVP holati:** ushbu bo‘lim talab va xavfsizlik arxitekturasini belgilaydi. Joriy prototipda haqiqiy bank, buxgalteriya, global yetkazib beruvchi, bojxona, elektron imzo yoki to‘lov integratsiyasi mavjud emas. Shu sababli avtomatik xarid/to‘lov hozircha ishlamaydi; bular alohida integratsiya, sinov va rahbar belgilagan vakolatlar bilan keyingi bosqichda quriladi.
+
+
+## Global mahsulot taqqoslash, ovozli chat va ulash markazi
+
+- Mobilga mos yangi boshqaruv paneli: KPI, 30 kunlik ishlab chiqarish, xomashyo ehtiyoji, ogohlantirish va buyurtmalar.
+- Ovozli kiritish: brauzer Speech Recognition mavjud bo‘lsa, nutqni matnga aylantiradi; Speech Synthesis qo‘llansa, yordamchi javobini ovozda o‘qiydi. Til va qurilma/brauzer qo‘llab-quvvatlashi farq qilishi mumkin.
+- Yozma chat: hozircha serverdagi qoidaviy prototip yordamchisi. Haqiqiy LLM yoki tashqi AI provayderi ulanmagan; API javobi `liveAIConnected: false` deb qaytaradi.
+- Integratsiyalar katalogi: SAP Business One, Oracle NetSuite, Microsoft Dynamics 365, Odoo, Zoho One, QuickBooks, Xero, Acumatica, Infor va Epicor rasmiy sahifalariga havolalar.
+- Katalogdagi “ulanmagan” yozuvi ataylab qo‘yilgan. Hozircha bu mahsulotlar OAuth/API orqali BIZNES AI’ga ulanmagan va “Ulandi” deb ko‘rsatilmaydi.
+- 10 ta rasmiy mahsulot sahifasini o‘rganish va funksional benchmark: [docs/global-market-benchmark.md](docs/global-market-benchmark.md).
+
+**Tekshiruv chegarasi:** GitHub fayllari yangilandi va qayta o‘qib tekshirildi. GitHub Actions Node sintaksis tekshiruvi navbatda; hozircha natijasi muvaffaqiyatli deb tasdiqlanmagan. Render production deploy va real integratsiyalar bajarilmagan.
