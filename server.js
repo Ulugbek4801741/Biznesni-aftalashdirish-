@@ -114,6 +114,18 @@ const server = http.createServer(async (req, res) => {
       state.orders.push(item);
       return send(res, 201, { ok: true, order: item, message: "Buyurtma tasdiqlash kutilmoqda; u hali ishlab chiqarish majburiyati emas." });
     }
+    if (req.method === "POST" && url.pathname === "/api/assistant") {
+      const b = await readBody(req);
+      const message = String(b.message || "").trim();
+      if (!message || message.length > 2000) return send(res, 400, { error: "Savol 1–2000 belgi bo‘lishi kerak." });
+      const q = message.toLocaleLowerCase("uz");
+      let reply = "Bu hozircha BIZNES AI prototip yordamchisi. Men demo ishlab chiqarish rejasini ko‘rsataman, ammo haqiqiy korxona/bank/ERP ma’lumotlariga ulanmaganman. Aniq tahlil uchun avval korxona ma’lumotlari va ruxsatli integratsiyalar kerak.";
+      if (/moliya|pul|xarajat|foyda|hisob|bank/.test(q)) reply = "Moliya moduli uchun bank/ERP ma’lumotlari ruxsatli API orqali ulanadi. Kirim-chiqim, pul oqimi, qarz va budjet tahlil qilinadi. Hozir bu prototipda bank integratsiyasi yo‘q; pul o‘tkazish bajarilmaydi.";
+      else if (/zavod|ishlab chiqarish|xomashyo|ombor/.test(q)) reply = "Hozirgi demo 30 kunlik ishlab chiqarish va xomashyo ehtiyojini hisoblaydi. Haqiqiy reja uchun mahsulot retsepti, ombor qoldig‘i, buyurtmalar va quvvat ma’lumotlarini kiritish, keyin ERP/MES/PLC integratsiyasi kerak.";
+      else if (/ulash|integratsiya|connect|api/.test(q)) reply = "Ulash markazida 10 ta global platforma ko‘rsatilgan. Hozir ular faqat rasmiy sayt havolalari; OAuth/API ulanishi hali sozlanmagan. Har bir xizmat uchun rasmiy API, hisob egasi roziligi va test sinxronlash talab qilinadi.";
+      else if (/xarid|uskuna|yetkazib beruvchi|supplier/.test(q)) reply = "AI yetkazib beruvchilarni solishtirish va O‘zbekistonga yetkazib berish tannarxini hisoblash uchun texnik talab, kotirovka, tashish, sug‘urta, bojxona, soliq va montaj xarajatlarini yig‘ishi kerak. Hozir real supplier qidiruvi va buyurtma berish ulanmagan.";
+      return send(res, 200, { ok: true, mode: "prototype-rule-based", reply, liveAIConnected: false });
+    }
     if (req.method === "POST" && url.pathname === "/api/plans") {
       const plan = makePlan(30);
       const record = { id: "plan-" + Date.now(), ...plan, status: "draft_pending_approval" };
