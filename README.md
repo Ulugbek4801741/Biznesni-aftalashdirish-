@@ -92,3 +92,44 @@ Har bir agent faqat o‘ziga berilgan vakolat, ma’lumot va budjet doirasida is
 
 ---
 **Loyiha holati:** talablar va arxitektura konsepsiyasi bosqichi. Kodlash va integratsiyalar hali boshlanmagan.
+
+
+## Uzluksiz zavod va ta'minot zanjiri boshqaruvi
+
+BIZNES AI korxonaning ishlab chiqarish faoliyatini imkon qadar 24/7 kuzatib, rejalashtiradi va uzilishlarning oldini olishga yordam beradi. Maqsad — zavodning xavfsiz ishlashini saqlagan holda, ishlab chiqarish, xomashyo xaridi, ombor va savdoni bir-biriga bog‘lash.
+
+### 30 kunlik oldindan rejalashtirish
+
+- AI har kuni va real vaqt rejimida ishlab chiqarish rejasi, buyurtmalar, ombordagi xomashyo, tayyor mahsulot, yetkazib berish muddatlari va uskunalar holatini kuzatadi.
+- Keyingi 30 kun uchun xomashyo, ehtiyot qismlar, qadoqlash materiallari va tayyor mahsulotga ehtiyojni prognoz qiladi.
+- Minimal zaxira va xavfsizlik zaxirasini hisoblaydi; yetishmovchilik yuz berishidan oldin xarid buyurtmasi loyihasini tayyorlaydi.
+- Yetkazib beruvchilarning narxi, sifati, yetkazish muddati va ishonchliligini taqqoslaydi.
+- Ishlab chiqarish quvvati, xomashyo kelish sanasi va mavjud buyurtmalarga qarab 30 kunlik ishlab chiqarish jadvalini tuzadi.
+- Tayyor mahsulot bo‘yicha talabni oldindan shakllantiradi: mijozlardan buyurtma yoki talab tasdig‘ini yig‘adi, mavjud zaxira va kelajakdagi ishlab chiqarish partiyalarini alohida ko‘rsatadi.
+- Xarid, ishlab chiqarish va sotuv rejalarini birgalikda hisoblab, pul oqimi va aylanma mablag‘ ehtiyojini oldindan ko‘rsatadi.
+
+### Zavodning uzluksiz ishlashini kuzatish
+
+- Uskuna va ishlab chiqarish liniyalarining holati, to‘xtash vaqti, ishlab chiqarish tezligi va rejadan chetlanishlarni kuzatish.
+- Sensor/IoT, PLC, SCADA yoki mavjud korxona tizimlariga faqat ruxsatli va xavfsiz integratsiya orqali ulanish.
+- Rejali texnik xizmat, ehtiyot qismlar va profilaktika muddatlarini oldindan eslatish.
+- Xomashyo tugashi, uskuna nosozligi, sifat pasayishi, elektr/aloqa uzilishi yoki logistika kechikishi xavfini erta aniqlash.
+- Muammo aniqlanganda mas'ul xodimga darhol ogohlantirish, sabab va xavfsiz choralar bo‘yicha tavsiya berish.
+- Xavfsizlikka taalluqli nosozlikda tizim mustaqil ravishda uskunani ishga tushirmaydi yoki himoya blokirovkasini chetlab o‘tmaydi; favqulodda to‘xtatish va qayta ishga tushirish zavodning sertifikatlangan xavfsizlik avtomatikasi hamda vakolatli xodimlar nazoratida qoladi.
+
+### Avtomatik xarid va sotuv vakolatlari
+
+AI zaxira prognozi asosida xarid so‘rovi, yetkazib beruvchi taklifi, sotuv taklifi va buyurtma loyihalarini avtomatik tayyorlaydi. Oldindan belgilangan limit, tasdiqlangan yetkazib beruvchi va shartnoma doirasidagi kichik takroriy buyurtmalarni avtomatik yuborish imkoniyati bo‘lishi mumkin. Limitdan oshadigan xaridlar, yangi yetkazib beruvchi, kredit, avans, bank to‘lovi, ishlab chiqarish majburiyati va mijoz pulini qabul qilish inson tasdig‘ini talab qiladi.
+
+### Boshqaruv panelidagi asosiy ko‘rsatkichlar
+
+- Zavod holati: ishlayapti / ogohlantirish / to‘xtagan.
+- Keyingi 30 kunlik xomashyo ehtiyoji va yetishmovchilik sanasi.
+- Ombordagi xomashyo va tayyor mahsulot zaxirasi.
+- Ishlab chiqarish rejasi va amaldagi natija.
+- Uskunalar holati va rejalashtirilgan texnik xizmat.
+- Kutilayotgan buyurtmalar, oldindan sotuv va yetkazish sanalari.
+- Xaridlar, sotuvlar, tannarx, pul oqimi va xavf ogohlantirishlari.
+
+**Muhim:** “Zavod hech qachon to‘xtamaydi” degan kafolat berilmaydi. Tizim uzilish ehtimolini kamaytiradi, erta ogohlantiradi va tiklanishni tezlashtiradi; elektr, uskuna, xomashyo, xavfsizlik va inson omiliga bog‘liq xavflar baribir mavjud.
+
