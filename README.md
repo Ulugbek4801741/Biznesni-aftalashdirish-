@@ -91,7 +91,7 @@ Har bir agent faqat o‘ziga berilgan vakolat, ma’lumot va budjet doirasida is
 - Natijalar sinov va dalil bilan tekshiriladi; tekshirilmagan imkoniyat “ishlayapti” deb e’lon qilinmaydi.
 
 ---
-**Loyiha holati:** talablar va arxitektura konsepsiyasi bosqichi. Kodlash va integratsiyalar hali boshlanmagan.
+**Loyiha holati:** 30 kunlik zavod rejalashtirish MVP kodi GitHub’ga qo‘shildi (`server.js`, `public/index.html`, `package.json`). Hozircha demo ma’lumotlar server xotirasida turadi; PostgreSQL, haqiqiy korxona ma’lumotlari, sensor/PLC/SCADA integratsiyasi va production deploy hali bajarilmagan. GitHub Actions orqali Node.js sintaksis tekshiruvi workflow’i qo‘shildi.
 
 
 ## Uzluksiz zavod va ta'minot zanjiri boshqaruvi
