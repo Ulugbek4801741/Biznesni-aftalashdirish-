@@ -1,36 +1,64 @@
 <!doctype html>
 <html lang="uz">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BIZNES AI — Zavod boshqaruvi</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101a33">
+<title>BIZNES AI — Global Business OS</title>
 <style>
-:root{font-family:system-ui,Arial,sans-serif;color:#172033;background:#f3f6fb}*{box-sizing:border-box}body{margin:0}.top{background:#14264b;color:white;padding:22px 16px}.top h1{margin:0;font-size:22px}.top p{margin:6px 0 0;color:#d8e2f8;font-size:13px}.wrap{max-width:960px;margin:auto;padding:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.card{background:white;border:1px solid #e1e7f0;border-radius:12px;padding:14px;margin-bottom:12px}.muted{color:#667085;font-size:13px}.big{font-size:23px;font-weight:700;margin-top:5px}.pill{display:inline-block;border-radius:20px;padding:4px 9px;background:#fff0d8;color:#8a4b00;font-size:12px}.row{display:flex;justify-content:space-between;gap:12px;align-items:center}h2{font-size:17px;margin:4px 0 12px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px 6px;border-bottom:1px solid #edf0f5}th{color:#667085}.alert{padding:10px;border-radius:8px;background:#fff4e5;margin:7px 0;font-size:13px}.alert.critical{background:#ffe8e8}.btn{border:0;background:#3657c8;color:white;border-radius:9px;padding:11px 14px;font-weight:600}.status{font-size:12px;color:#8a4b00}footer{font-size:12px;color:#667085;padding:8px 2px 22px}
+:root{font-family:Inter,system-ui,Arial,sans-serif;color:#e8eefc;background:#0b1224;--panel:#121d36;--line:#263657;--muted:#9aabc9;--blue:#5578ff;--green:#28c58a;--amber:#f3b64d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#233e76 0,transparent 34%),#0b1224}.top{padding:20px max(16px,calc((100% - 1180px)/2));background:#101a33dd;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3;backdrop-filter:blur(12px)}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand h1{margin:0;font-size:22px;letter-spacing:.4px}.brand p{margin:4px 0 0;color:var(--muted);font-size:12px}.status{font-size:11px;color:#ffd98a;border:1px solid #725b2c;border-radius:20px;padding:6px 10px}.wrap{max-width:1180px;margin:auto;padding:18px 14px 48px}.hero{display:grid;grid-template-columns:1.3fr .7fr;gap:14px;margin-bottom:14px}.panel,.metric{background:linear-gradient(145deg,#162443,#111b32);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 10px 28px #0002}.hero h2{font-size:23px;margin:4px 0 8px}.muted{color:var(--muted);font-size:13px;line-height:1.55}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.btn{border:1px solid #3a5180;background:#20345d;color:#fff;padding:10px 13px;border-radius:10px;font-weight:650;cursor:pointer}.btn.primary{background:var(--blue);border-color:var(--blue)}.btn.green{background:#12694d;border-color:#238965}.btn:disabled{opacity:.5}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.metric .muted{font-size:12px}.big{font-size:22px;font-weight:750;margin-top:6px}.section-title{font-size:17px;margin:0 0 12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:460px}td,th{text-align:left;padding:10px 7px;border-bottom:1px solid #263657}th{color:var(--muted);font-weight:600}.alert{padding:10px;border-radius:9px;background:#46351d;color:#ffe0a0;margin:7px 0;font-size:13px}.alert.critical{background:#4a252c;color:#ffc4cb}.chat{display:flex;flex-direction:column;gap:10px;min-height:280px}.messages{height:230px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px;background:#0c162b}.msg{padding:9px 11px;border-radius:11px;margin:6px 0;max-width:92%;white-space:pre-wrap;font-size:13px;line-height:1.5}.msg.user{background:#29447c;margin-left:auto}.msg.bot{background:#1b2b48}.chatbar{display:flex;gap:7px}.chatbar input{min-width:0;flex:1;background:#0c162b;border:1px solid #35476b;color:white;border-radius:10px;padding:11px}.integrations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.integration{border:1px solid var(--line);border-radius:12px;padding:11px;background:#0f1a30}.integration b{display:block;font-size:13px}.integration small{display:block;color:var(--muted);margin:5px 0 9px;line-height:1.4}.tag{font-size:10px;color:#ffd98a}.integration a{color:#a9c1ff;font-size:12px;text-decoration:none}.foot{color:#8293b4;font-size:11px;margin-top:15px;line-height:1.5}.voice-note{font-size:12px;color:var(--muted)}@media(max-width:760px){.hero,.two{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.top{padding:14px}.wrap{padding:12px}.hero h2{font-size:20px}.integrations{grid-template-columns:1fr}.brand h1{font-size:19px}}
 </style>
 </head>
 <body>
-<header class="top"><h1>BIZNES AI</h1><p>30 kunlik zavod, xomashyo va sotuv rejalashtirish</p></header>
+<header class="top"><div class="brand"><div><h1>◈ BIZNES AI</h1><p>Global Business OS · Korxona boshqaruvi</p></div><span class="status">PROTOTIP · DEMO MA’LUMOT</span></div></header>
 <main class="wrap">
-<div class="row"><div><b>Korxona boshqaruv paneli</b><div class="status">DEMO MA’LUMOTLAR · Haqiqiy zavodga ulanmagan</div></div><button class="btn" onclick="load()">Yangilash</button></div>
-<section class="grid" id="stats"></section>
-<section class="card"><div class="row"><h2>30 kunlik ishlab chiqarish rejasi</h2><span class="pill">Prognoz</span></div><div id="products"></div></section>
-<section class="card"><h2>Xomashyo va xarid ehtiyoji</h2><div id="materials"></div></section>
-<section class="card"><h2>Ogohlantirishlar</h2><div id="alerts"></div></section>
-<section class="card"><h2>Buyurtmalar</h2><div id="orders"></div></section>
-<footer>Bu MVP faqat rejalashtirish va kuzatuv prototipi. Ma’lumotlar hozircha server xotirasida saqlanadi va qayta ishga tushganda tiklanmaydi. Xarid/to‘lov va uskuna boshqaruvi avtomatik bajarilmaydi.</footer>
+<section class="hero">
+ <div class="panel"><div class="muted">AI BOSHQARUV MARKAZI</div><h2>Biznesingizni bitta joydan boshqaring</h2><div class="muted">Moliya, ishlab chiqarish, xarid, ombor va global bozor tahlili. Har bir muhim amal rahbar ruxsati bilan.</div>
+ <div class="actions"><button class="btn primary" onclick="document.getElementById('chatbox').scrollIntoView({behavior:'smooth'})">✦ AI chat</button><button class="btn green" id="voiceBtn" onclick="startVoice()">🎙 Ovoz orqali gapirish</button><button class="btn" onclick="load()">↻ Yangilash</button></div>
+ <div class="voice-note" id="voiceStatus">Ovozli kiritish brauzer qo‘llab-quvvatlasa ishlaydi. Mikrofon ruxsati talab qilinadi.</div></div>
+ <div class="panel"><h3 class="section-title">Rahbar nazorati</h3><div class="muted">AI tahlil va buyurtma loyihasini tayyorlaydi. Pul o‘tkazish, shartnoma va haqiqiy xarid integratsiya hamda aniq tasdiqsiz bajarilmaydi.</div><div class="actions"><button class="btn" onclick="alert('Tasdiqlash markazi keyingi ishlab chiqish bosqichida. Hozircha haqiqiy moliyaviy vakolat ulanmagan.')">Tasdiqlar markazi</button></div></div>
+</section>
+<section class="grid" id="stats"><div class="metric">Yuklanmoqda…</div></section>
+<div class="two">
+ <section class="panel"><h3 class="section-title">30 kunlik ishlab chiqarish</h3><div id="products" class="muted">Yuklanmoqda…</div></section>
+ <section class="panel"><h3 class="section-title">Xomashyo va xarid ehtiyoji</h3><div id="materials" class="table-wrap muted">Yuklanmoqda…</div></section>
+</div>
+<div class="two">
+ <section class="panel"><h3 class="section-title">Xavf va ogohlantirishlar</h3><div id="alerts" class="muted">—</div></section>
+ <section class="panel"><h3 class="section-title">Buyurtmalar</h3><div id="orders" class="muted">—</div></section>
+</div>
+<section class="panel" id="chatbox" style="margin-top:12px"><h3 class="section-title">🎧 Ovozli va yozma AI yordamchi</h3><div class="muted" style="margin-bottom:10px">Savolni yozing yoki mikrofon tugmasini bosing. Hozirgi chat — prototip yordamchisi; haqiqiy LLM, kompaniya ma’lumotlari va tashqi agentlar hali ulanmagan.</div><div class="chat"><div class="messages" id="messages" aria-live="polite"><div class="msg bot">Assalomu alaykum! Men BIZNES AI prototip yordamchisiman. Moliya, ishlab chiqarish yoki integratsiyalar haqida savol bering.</div></div><div class="chatbar"><input id="chatInput" placeholder="Savolingizni yozing…" onkeydown="if(event.key==='Enter')sendChat()"><button class="btn primary" onclick="sendChat()">Yuborish</button><button class="btn" onclick="speakLast()">🔊</button></div></div></section>
+<section class="panel" style="margin-top:12px"><h3 class="section-title">Tashqi tizimlarni ulash markazi</h3><p class="muted">Quyidagi tugmalar rasmiy mahsulot sahifalarini ochadi. Ular hozir BIZNES AI’ga ulanmagan. Haqiqiy ulanish uchun har bir xizmatning OAuth/API ruxsati, kaliti, hisob egasi roziligi va sinov so‘rovi kerak.</p><div class="integrations" id="integrations"></div></section>
+<p class="foot">Demo holati: ma’lumotlar server xotirasida; restartda yo‘qoladi. Bank, ERP, soliq, CRM, messenjer, to‘lov, global supplier, voice AI va PLC/SCADA integratsiyalari ulanmagan. Bu sahifa haqiqiy moliyaviy amallarni bajarmaydi.</p>
 </main>
 <script>
+const platforms=[
+{name:"SAP Business One",url:"https://www.sap.com/products/erp/business-one.html",desc:"Moliya, xarid, ombor, savdo va yengil ishlab chiqarish."},
+{name:"Oracle NetSuite",url:"https://www.netsuite.com/portal/products/erp.shtml",desc:"Global ERP, ko‘p kompaniya, moliya, procurement va supply chain."},
+{name:"Microsoft Dynamics 365",url:"https://www.microsoft.com/en/dynamics-365/products/business-central",desc:"SMB ERP, Copilot, Microsoft 365 va ishlab chiqarish."},
+{name:"Odoo",url:"https://www.odoo.com/erp",desc:"Modulli ERP, CRM, accounting, inventory va manufacturing."},
+{name:"Zoho One",url:"https://www.zoho.com/one/",desc:"Savdo, marketing, moliya, HR va 50+ biznes ilovalari."},
+{name:"QuickBooks Online",url:"https://quickbooks.intuit.com/accounting/",desc:"Buxgalteriya, bank sinxronlash, invoice va moliyaviy AI."},
+{name:"Xero",url:"https://www.xero.com/us/accounting-software/bookkeeping-software/",desc:"Bank feed, reconciliation, purchase order va ko‘p valyuta."},
+{name:"Acumatica",url:"https://www.acumatica.com/industries/manufacturing/",desc:"Manufacturing ERP, MRP, APS, tannarx va ombor."},
+{name:"Infor CloudSuite",url:"https://www.infor.com/solutions/erp/industrial-manufacturing",desc:"Sanoat ERP, MES, SCM, moliya va AI agentlar."},
+{name:"Epicor Kinetic",url:"https://www.epicor.com/en/products/enterprise-resource-planning-erp/epicor-kinetic",desc:"Zavod ERP, IoT, MES, sourcing va global ishlab chiqarish."}
+];
+document.getElementById('integrations').innerHTML=platforms.map(p=>'<div class="integration"><b>'+p.name+'</b><small>'+p.desc+'</small><span class="tag">● ULANMAGAN · OAuth/API kerak</span><br><a href="'+p.url+'" target="_blank" rel="noopener">Rasmiy saytni ochish ↗</a></div>').join('');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>new Intl.NumberFormat("uz-UZ").format(n||0)+" so‘m";
-async function load(){
- const r=await fetch("/api/dashboard");const d=await r.json();const p=d.plan;
- document.getElementById("stats").innerHTML=[
- ["Zavod holati","Demo kuzatuv"],["Reja muddati",p.horizonDays+" kun"],["Tasdiqlangan buyurtma",p.totals.confirmedOrders],["Taxminiy xarid",money(p.totals.procurementCostEstimate)]
- ].map(x=>'<div class="card"><div class="muted">'+x[0]+'</div><div class="big">'+x[1]+'</div></div>').join("");
- document.getElementById("products").innerHTML=p.products.map(x=>'<p><b>'+x.productName+'</b> — buyurtma: '+x.orderedQty+' dona; reja: '+x.plannedQty+' dona; quvvat yetishmovchiligi: '+x.capacityShortfall+'</p>').join("")||"Ma’lumot yo‘q";
- const mats=p.products.flatMap(x=>x.materialNeeds);
- document.getElementById("materials").innerHTML='<table><tr><th>Xomashyo</th><th>Qoldiq</th><th>Kerak</th><th>Xarid</th></tr>'+mats.map(x=>'<tr><td>'+x.materialName+'</td><td>'+x.currentStock+' '+x.unit+'</td><td>'+x.requiredQty+'</td><td><b>'+x.purchaseQty+' '+x.unit+'</b></td></tr>').join("")+'</table>';
- document.getElementById("alerts").innerHTML=p.alerts.map(x=>'<div class="alert '+x.level+'">'+x.message+'</div>').join("")||"Hozircha ogohlantirish yo‘q";
- document.getElementById("orders").innerHTML=d.orders.map(x=>'<p>'+x.id+' · '+x.quantity+' dona · '+x.dueDate+' · '+x.status+(x.preOrder?' · oldindan buyurtma':'')+'</p>').join("");
-}
-load().catch(()=>document.getElementById("stats").textContent="Serverdan ma’lumot olib bo‘lmadi.");
+async function load(){try{const r=await fetch("/api/dashboard");if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json(),p=d.plan;
+document.getElementById("stats").innerHTML=[["Zavod holati","Demo kuzatuv"],["Reja muddati",p.horizonDays+" kun"],["Tasdiqlangan buyurtma",p.totals.confirmedOrders],["Taxminiy xarid",money(p.totals.procurementCostEstimate)]].map(x=>'<div class="metric"><div class="muted">'+esc(x[0])+'</div><div class="big">'+esc(x[1])+'</div></div>').join("");
+document.getElementById("products").innerHTML=p.products.map(x=>'<p><b>'+esc(x.productName)+'</b><br>Buyurtma: '+x.orderedQty+' dona · Reja: '+x.plannedQty+' dona<br>Quvvat yetishmovchiligi: '+x.capacityShortfall+' dona</p>').join("")||"Ma’lumot yo‘q";
+const mats=p.products.flatMap(x=>x.materialNeeds);document.getElementById("materials").innerHTML='<table><tr><th>Xomashyo</th><th>Qoldiq</th><th>Kerak</th><th>Xarid</th></tr>'+mats.map(x=>'<tr><td>'+esc(x.materialName)+'</td><td>'+x.currentStock+' '+esc(x.unit)+'</td><td>'+x.requiredQty+'</td><td><b>'+x.purchaseQty+' '+esc(x.unit)+'</b></td></tr>').join("")+'</table>';
+document.getElementById("alerts").innerHTML=p.alerts.map(x=>'<div class="alert '+esc(x.level)+'">'+esc(x.message)+'</div>').join("")||"Hozircha ogohlantirish yo‘q";
+document.getElementById("orders").innerHTML=d.orders.map(x=>'<p>'+esc(x.id)+' · '+x.quantity+' dona · '+esc(x.dueDate)+' · '+esc(x.status)+(x.preOrder?' · oldindan buyurtma':'')+'</p>').join("")||"Buyurtma yo‘q";
+}catch(e){document.getElementById("stats").textContent="Serverdan ma’lumot olib bo‘lmadi: "+e.message}}
+function addMsg(text,who){const box=document.getElementById('messages'),el=document.createElement('div');el.className='msg '+who;el.textContent=text;box.appendChild(el);box.scrollTop=box.scrollHeight}
+let lastAnswer='';
+async function sendChat(){const input=document.getElementById('chatInput'),message=input.value.trim();if(!message)return;input.value='';addMsg(message,'user');try{const r=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});const d=await r.json();lastAnswer=d.reply||d.error||'Javob olinmadi';addMsg(lastAnswer,'bot')}catch(e){lastAnswer='Server bilan aloqa yo‘q. Keyinroq urinib ko‘ring.';addMsg(lastAnswer,'bot')}}
+function speakLast(){if(!lastAnswer)return; if(!('speechSynthesis'in window)){alert('Bu brauzer ovoz chiqarishni qo‘llamaydi.');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lastAnswer);u.lang='uz-UZ';speechSynthesis.speak(u)}
+function startVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){document.getElementById('voiceStatus').textContent='Bu brauzer ovozdan matnga funksiyasini qo‘llamaydi. Chrome brauzerida sinab ko‘ring.';return}const rec=new SR();rec.lang='uz-UZ';rec.interimResults=false;rec.maxAlternatives=1;const btn=document.getElementById('voiceBtn');btn.disabled=true;document.getElementById('voiceStatus').textContent='Tinglayapman… gapiring.';rec.onresult=e=>{document.getElementById('chatInput').value=e.results[0][0].transcript;document.getElementById('voiceStatus').textContent='Nutq matnga aylantirildi. Yuborish tugmasini bosing.'};rec.onerror=e=>document.getElementById('voiceStatus').textContent='Mikrofon xatosi: '+e.error;rec.onend=()=>btn.disabled=false;try{rec.start()}catch(e){btn.disabled=false;document.getElementById('voiceStatus').textContent='Ovoz yozishni boshlash imkoni bo‘lmadi.'}}
+load();
 </script>
 </body></html>
