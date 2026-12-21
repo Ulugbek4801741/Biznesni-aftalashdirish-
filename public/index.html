@@ -76,6 +76,12 @@
 <div class="card"><div class="metric-top">Xavfsizlik <span class="metric-icon">✓</span></div><div class="value">Tasdiq bilan</div><div class="delta">Minimal huquq va audit talabi</div></div>
 </div>
 <section class="card" style="margin-bottom:14px">
+<div class="cardhead"><h2>AI xizmatlariga haqiqiy ulanish</h2><span>Server orqali tekshiriladi</span></div>
+<p class="sub">API kalitlar faqat Render serverining maxfiy Environment sozlamasida saqlanadi va brauzerga qaytarilmaydi.</p>
+<div id="aiProviders" class="integrationgrid"><div class="sub">Ulanish holati tekshirilmoqda…</div></div>
+<div id="aiProviderFeedback" class="sub" style="margin-top:10px" aria-live="polite"></div>
+</section>
+<section class="card" style="margin-bottom:14px">
 <div class="cardhead"><h2>Yangi ilova yoki sayt qo‘shish</h2><span>Ulanish konfiguratsiyasi qoralamasi</span></div>
 <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
 <label style="font-size:11px;color:#536078">Nomi<input id="connectorName" placeholder="Masalan: Telegram, 1C, CRM yoki mening saytım" style="display:block;width:100%;margin-top:6px;padding:11px;border:1px solid var(--line);border-radius:9px"></label>
@@ -119,6 +125,26 @@ const platforms=[
 ];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>new Intl.NumberFormat("uz-UZ").format(n||0)+" so‘m";
+
+const providerHelp={openai:"OPENAI_API_KEY",gemini:"GEMINI_API_KEY",claude:"ANTHROPIC_API_KEY",deepseek:"DEEPSEEK_API_KEY",ollama:"OLLAMA_BASE_URL"};
+async function loadAIProviders(){
+ const box=document.getElementById("aiProviders"); if(!box)return;
+ try{
+  const r=await fetch("/api/providers/status",{cache:"no-store"}),d=await r.json(); if(!r.ok)throw Error(d.error||"Holat olinmadi");
+  box.innerHTML=d.providers.map(p=>'<div class="integration"><div class="integrationlogo">'+esc(p.id.slice(0,2).toUpperCase())+'</div><div style="min-width:0;flex:1"><b>'+esc(p.name)+'</b><small>Model: '+esc(p.model)+'<br>Server sozlamasi: '+esc(p.credentialName)+'</small><span class="tag">'+(p.configured?'● SOZLANGAN · TEST KERAK':'● ULANMAGAN · '+esc(p.credentialName)+' KERAK')+'</span><br><button class="btn '+(p.configured?'primary':'')+'" style="margin-top:8px" onclick="connectAIProvider(\''+p.id+'\')">'+(p.configured?'Ulanishni sinash':'Ulashni sozlash')+'</button></div></div>').join("");
+ }catch(e){box.textContent="Ulanish holatini olishda xato: "+e.message}
+}
+async function connectAIProvider(id){
+ const pnames={openai:"ChatGPT / OpenAI",gemini:"Gemini",claude:"Claude",deepseek:"DeepSeek",ollama:"Ollama"};
+ if(!window.confirm(pnames[id]+" xizmatiga BIZNES AI serveri orqali ulanishni tekshirishga rozimisiz? API kalit yoki Ollama manzili Render serverida sozlangan bo‘lishi kerak."))return;
+ const out=document.getElementById("aiProviderFeedback"); out.textContent="Ulanish tekshirilmoqda…";
+ try{
+  const r=await fetch("/api/providers/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({provider:id,message:"BIZNES AI ulanish sinovi. Faqat: ULANISH MUVAFFAQIYATLI deb javob bering."})});
+  const d=await r.json(); if(!r.ok||!d.ok)throw Error(d.error||"Ulanish amalga oshmadi");
+  out.textContent=pnames[id]+" haqiqiy API javobi qaytdi. Model: "+d.model+". Javob: "+d.reply; await loadAIProviders();
+ }catch(e){out.textContent="Ulanmadi: "+e.message+" Render → Environment bo‘limida kerakli maxfiy qiymatni sozlash kerak."}
+}
+
 let connectorDrafts=[];
 function createConnectorDraft(){
  const name=document.getElementById("connectorName").value.trim();
@@ -169,5 +195,6 @@ function ask(q){showView("assistant");document.getElementById("chatInput").value
 function speakLast(){if(!lastAnswer)return;if(!("speechSynthesis"in window)){document.getElementById("voiceStatus").textContent="Bu brauzer ovoz chiqarishni qo‘llamaydi.";return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lastAnswer);u.lang="uz-UZ";speechSynthesis.speak(u)}
 function startVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){document.getElementById("voiceStatus").textContent="Brauzer nutqni matnga aylantirishni qo‘llamaydi. Chrome’da sinab ko‘ring.";return}const rec=new SR(),btn=document.getElementById("voiceBtn");rec.lang="uz-UZ";rec.interimResults=false;rec.maxAlternatives=1;btn.disabled=true;document.getElementById("voiceStatus").textContent="Tinglayapman… gapiring.";rec.onresult=e=>{document.getElementById("chatInput").value=e.results[0][0].transcript;document.getElementById("voiceStatus").textContent="Nutq matnga aylantirildi. Yuborish tugmasini bosing."};rec.onerror=e=>document.getElementById("voiceStatus").textContent="Mikrofon xatosi: "+e.error;rec.onend=()=>btn.disabled=false;try{rec.start()}catch(e){btn.disabled=false;document.getElementById("voiceStatus").textContent="Ovoz yozishni boshlash imkoni bo‘lmadi."}}
 load();
+loadAIProviders();
 </script>
 </body></html>
