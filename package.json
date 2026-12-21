@@ -1,0 +1,14 @@
+{
+  "name": "biznes-ai-factory-planner",
+  "version": "0.1.0",
+  "private": true,
+  "description": "BIZNES AI 30-day factory, inventory and procurement planning MVP",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
