@@ -19,6 +19,42 @@ const state = {
   alerts: []
 };
 
+
+const PROVIDERS = {
+  openai: { name: "ChatGPT / OpenAI", env: "OPENAI_API_KEY", model: process.env.OPENAI_MODEL || "gpt-4o-mini" },
+  gemini: { name: "Google Gemini", env: "GEMINI_API_KEY", model: process.env.GEMINI_MODEL || "gemini-2.0-flash" },
+  claude: { name: "Anthropic Claude", env: "ANTHROPIC_API_KEY", model: process.env.ANTHROPIC_MODEL || "claude-sonnet-4-20250514" },
+  deepseek: { name: "DeepSeek", env: "DEEPSEEK_API_KEY", model: process.env.DEEPSEEK_MODEL || "deepseek-chat" },
+  ollama: { name: "Ollama", env: "OLLAMA_BASE_URL", model: process.env.OLLAMA_MODEL || "llama3.2" }
+};
+function providerStatus() {
+  return Object.entries(PROVIDERS).map(([id,p]) => ({ id, name:p.name, model:p.model, configured:Boolean(process.env[p.env]), credentialName:p.env, kind:id === "ollama" ? "local_or_private_endpoint" : "server_side_api_key" }));
+}
+async function callProvider(id, prompt) {
+  const p=PROVIDERS[id]; if(!p) throw new Error("Noma’lum AI provayder");
+  const key=process.env[p.env]; if(!key) throw new Error(p.name+" ulanmagan. Render Environment’da "+p.env+" maxfiy qiymatini sozlang.");
+  const timeout=AbortSignal.timeout(45000); let response,data,answer="";
+  if(id==="openai" || id==="deepseek") {
+    const endpoint=id==="openai"?"https://api.openai.com/v1/chat/completions":"https://api.deepseek.com/chat/completions";
+    response=await fetch(endpoint,{method:"POST",headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({model:p.model,messages:[{role:"user",content:prompt}],temperature:0.2}),signal:timeout});
+    data=await response.json().catch(()=>({})); answer=data.choices?.[0]?.message?.content||"";
+  } else if(id==="gemini") {
+    const endpoint="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(p.model)+":generateContent?key="+encodeURIComponent(key);
+    response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]}),signal:timeout});
+    data=await response.json().catch(()=>({})); answer=data.candidates?.[0]?.content?.parts?.map(x=>x.text||"").join("")||"";
+  } else if(id==="claude") {
+    response=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"x-api-key":key,"anthropic-version":"2023-06-01","content-type":"application/json"},body:JSON.stringify({model:p.model,max_tokens:1200,messages:[{role:"user",content:prompt}]}),signal:timeout});
+    data=await response.json().catch(()=>({})); answer=data.content?.filter(x=>x.type==="text").map(x=>x.text).join("")||"";
+  } else {
+    const base=key.replace(/\/+$/,"");
+    response=await fetch(base+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:p.model,stream:false,messages:[{role:"user",content:prompt}]}),signal:timeout});
+    data=await response.json().catch(()=>({})); answer=data.message?.content||"";
+  }
+  if(!response.ok) throw new Error(data.error?.message||data.error||data.message||("Provayder HTTP "+response.status));
+  if(!answer) throw new Error("Provayder javob qaytarmadi.");
+  return {provider:id,model:p.model,reply:answer};
+}
+
 function addDays(date, days) {
   const copy = new Date(date);
   copy.setDate(copy.getDate() + days);
@@ -98,6 +134,12 @@ const server = http.createServer(async (req, res) => {
   try {
     if (req.method === "GET" && url.pathname === "/api/health") return send(res, 200, { ok: true, service: "BIZNES AI Factory Planner", version: "0.1.0", mode: "prototype-memory-only" });
     if (req.method === "GET" && url.pathname === "/api/dashboard") return send(res, 200, dashboard());
+    if (req.method === "GET" && url.pathname === "/api/providers/status") return send(res, 200, { ok:true, providers:providerStatus() });
+    if (req.method === "POST" && url.pathname === "/api/providers/chat") {
+      const b=await readBody(req), id=String(b.provider||""), prompt=String(b.message||"").trim();
+      if(!prompt || prompt.length>12000) return send(res,400,{ok:false,error:"Xabar 1–12000 belgi bo‘lishi kerak."});
+      const result=await callProvider(id,prompt); return send(res,200,{ok:true,...result});
+    }
     if (req.method === "GET" && url.pathname === "/api/plan") return send(res, 200, makePlan(url.searchParams.get("days") || 30));
     if (req.method === "POST" && url.pathname === "/api/materials") {
       const b = await readBody(req);
