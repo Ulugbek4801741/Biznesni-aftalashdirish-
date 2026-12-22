@@ -148,6 +148,10 @@
   <label>Nomi</label><input id="listingTitle" placeholder="Mahsulot yoki xizmat nomi">
   <label>Tavsif</label><textarea id="listingDescription" rows="3" placeholder="Batafsil ma’lumot"></textarea>
   <div class="formgrid"><div><label>Narxi</label><input id="listingPrice" type="number" min="0" placeholder="0"></div><div><label>Bo‘lim</label><input id="listingCategory" placeholder="Masalan: Texnika"></div></div>
+
+  <div class="formgrid"><div><label>Мамлакат</label><input id="listingCountry" value="Uzbekistan" placeholder="Uzbekistan"></div><div><label>Минимал буюртма (MOQ)</label><input id="listingMoq" type="number" min="1" value="1"></div></div>
+  <div class="formgrid"><div><label>Ўлчов бирлиги</label><input id="listingUnit" value="dona"></div><div><label>Етказиш муддати (кун)</label><input id="listingLead" type="number" min="0" value="0"></div></div>
+  <label>Incoterms (ихтиёрий)</label><input id="listingIncoterm" placeholder="EXW, FOB, CIF, DDP">
   <button class="btn primary" onclick="createListing()">E’lonni joylash</button><p id="listingFeedback" class="sub"></p>
  </div><div class="card"><div class="cardhead"><h2>Reklama joylash</h2><span>Reklama qoralamasi</span></div>
   <label>Reklama sarlavhasi</label><input id="adTitle" placeholder="Maxsus taklif">
@@ -155,6 +159,10 @@
   <button class="btn primary" onclick="createAdvertisement()">Reklamani saqlash</button><p id="adFeedback" class="sub"></p>
  </div></div>
  <div class="card" style="margin-top:14px"><div class="cardhead"><h2>Faol e’lonlar</h2><span id="marketCount">Yuklanmoqda</span></div><div id="marketListings" class="integrationgrid"></div></div>
+ <div class="sectiongrid" style="margin-top:14px"><div class="card"><div class="cardhead"><h2>Глобал бозордан қидириш</h2><span>Ички B2B каталоги</span></div><input id="globalSearch" placeholder="Маҳсулот, хизмат ёки етказиб берувчи"><div class="formgrid"><div><label>Тури</label><select id="globalKind"><option value="">Барчаси</option><option value="product">Маҳсулот</option><option value="service">Хизмат</option></select></div><div><label>Мамлакат</label><input id="globalCountry" placeholder="Масалан: China"></div></div><button class="btn primary" onclick="searchGlobalMarket()">Қидириш</button><div id="globalResults" style="margin-top:12px"></div></div>
+ <div class="card"><div class="cardhead"><h2>Халқаро харид сўрови (RFQ)</h2><span>Сотувчилар таклиф юборади</span></div><label>Нима керак?</label><input id="rfqTitle" placeholder="Масалан: 1 тонна кир ювиш кукуни"><label>Техник талаб ва тавсиф</label><textarea id="rfqDescription" rows="3" placeholder="Сифат, қадоқ, сертификат ва бошқа талаблар"></textarea><div class="formgrid"><div><label>Миқдор</label><input id="rfqQuantity" type="number" min="0.001" step="0.001" value="1"></div><div><label>Бирлик</label><input id="rfqUnit" value="тонна"></div></div><div class="formgrid"><div><label>Етказиш мамлакати</label><input id="rfqDelivery" value="Uzbekistan"></div><div><label>Бюджет (USD)</label><input id="rfqBudget" type="number" min="0" placeholder="Ихтиёрий"></div></div><button class="btn primary" onclick="submitRFQ()">Харид сўровини жойлаш</button><p id="rfqFeedback" class="sub"></p></div></div>
+ <div class="card" style="margin-top:14px"><div class="cardhead"><h2>Халқаро биржалар ва B2B манбалари</h2><span>API ҳолати очиқ кўрсатилади</span></div><div id="globalSources" class="integrationgrid">Юкланмоқда…</div></div>
+
 </section>
 \n<p class="foot">BIZNES AI MVP. Ro‘yxat, biznes kabineti, reja, e’lon va shaxsiy AI ulanishlari PostgreSQL ulanishi sozlangandan keyin to‘liq ishlaydi. Bank, CRM, ERP, soliq va to‘lov integratsiyalari alohida ruxsat hamda API sozlamasini talab qiladi.</p>
 </main>
@@ -245,6 +253,40 @@ async function sendChat(){const input=document.getElementById("chatInput"),messa
 function ask(q){showView("assistant");document.getElementById("chatInput").value=q;sendChat()}
 function speakLast(){if(!lastAnswer)return;if(!("speechSynthesis"in window)){document.getElementById("voiceStatus").textContent="Bu brauzer ovoz chiqarishni qo‘llamaydi.";return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lastAnswer);u.lang="uz-UZ";speechSynthesis.speak(u)}
 function startVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){document.getElementById("voiceStatus").textContent="Brauzer nutqni matnga aylantirishni qo‘llamaydi. Chrome’da sinab ko‘ring.";return}const rec=new SR(),btn=document.getElementById("voiceBtn");rec.lang="uz-UZ";rec.interimResults=false;rec.maxAlternatives=1;btn.disabled=true;document.getElementById("voiceStatus").textContent="Tinglayapman… gapiring.";rec.onresult=e=>{document.getElementById("chatInput").value=e.results[0][0].transcript;document.getElementById("voiceStatus").textContent="Nutq matnga aylantirildi. Yuborish tugmasini bosing."};rec.onerror=e=>document.getElementById("voiceStatus").textContent="Mikrofon xatosi: "+e.error;rec.onend=()=>btn.disabled=false;try{rec.start()}catch(e){btn.disabled=false;document.getElementById("voiceStatus").textContent="Ovoz yozishni boshlash imkoni bo‘lmadi."}}
+let currentBizId=null,currentUser=null;
+async function authAction(action){
+ const body={email:document.getElementById("authEmail").value.trim(),password:document.getElementById("authPassword").value};
+ if(action==="register"){body.fullName=document.getElementById("authName").value.trim();body.businessName=document.getElementById("authBusiness").value.trim();}
+ const box=document.getElementById("authState");box.textContent="Текширилмоқда…";
+ try{const r=await fetch("/api/v1/"+action,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}),d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||"Кириш амалга ошмади");await loadAccountState();box.textContent="Уланди";}catch(e){box.textContent=e.message;}
+}
+async function loadAccountState(){
+ try{const r=await fetch("/api/v1/me",{cache:"no-store"});if(!r.ok)throw Error("Кириш талаб қилинади");const d=await r.json();currentUser=d.user;currentBizId=d.businesses?.[0]?.id||null;document.getElementById("authState").textContent="Кирилган";document.getElementById("accountInfo").textContent=(d.user.fullName||d.user.email)+" · "+(d.businesses||[]).map(x=>x.name+" ("+x.role+")").join(", ");document.getElementById("logoutBtn").style.display="inline-block";return true;}catch(e){currentBizId=null;currentUser=null;document.getElementById("authState").textContent="Кириш керак";document.getElementById("accountInfo").textContent="Marketplace функциялари учун шахсий кабинетга киринг.";document.getElementById("logoutBtn").style.display="none";return false;}
+}
+async function logoutAccount(){await fetch("/api/v1/logout",{method:"POST"});await loadAccountState();}
+function marketFeedback(id,msg){const el=document.getElementById(id);if(el)el.textContent=msg;}
+async function loadMarketplace(){
+ const ok=await loadAccountState();if(!ok){document.getElementById("marketListings").textContent="Аввал Шахсий кабинет бўлимида рўйхатдан ўтинг ёки киринг.";return;}
+ await Promise.all([searchGlobalMarket(),loadGlobalSources()]);
+}
+async function searchGlobalMarket(){
+ const box=document.getElementById("globalResults");if(!box)return;box.textContent="Қидирилмоқда…";
+ try{const q=new URLSearchParams({q:document.getElementById("globalSearch")?.value||"",kind:document.getElementById("globalKind")?.value||"",country:document.getElementById("globalCountry")?.value||""});const r=await fetch("/api/v1/marketplace/search?"+q),d=await r.json();if(!r.ok)throw Error(d.error||"Қидирув хатоси");box.innerHTML=d.listings.length?d.listings.map(x=>'<div class="integration"><div class="integrationlogo">'+(x.kind==="service"?"SV":"PR")+'</div><div><b>'+esc(x.title)+'</b><small>'+esc(x.seller)+' · '+esc(x.country||"")+' · MOQ '+esc(x.moq||1)+' '+esc(x.unit||"")+' · '+esc(x.lead_time_days||0)+' кун</small><small>'+esc(x.description||"")+'</small><b>'+esc(x.price)+' '+esc(x.currency)+'</b></div></div>').join(""):"Ҳозирча мос эълон йўқ.";}catch(e){box.textContent=e.message;}
+}
+async function loadGlobalSources(){
+ const box=document.getElementById("globalSources");if(!box)return;
+ try{const r=await fetch("/api/v1/marketplace/sources"),d=await r.json();if(!r.ok)throw Error(d.error||"Манбалар олинмади");box.innerHTML=d.sources.map(x=>'<div class="integration"><div class="integrationlogo">🌐</div><div><b>'+esc(x.name)+'</b><small>'+esc(x.region)+'</small><span class="tag">● '+(x.apiConnected?"API УЛАНГАН":"API ҲАЛИ УЛАНМАГАН")+'</span><br><a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">Расмий платформани очиш ↗</a></div></div>').join("");}catch(e){box.textContent=e.message;}
+}
+async function createListing(){
+ if(!await loadAccountState())return marketFeedback("listingFeedback","Аввал шахсий кабинетга киринг.");
+ const body={businessId:currentBizId,kind:document.getElementById("listingKind").value,title:document.getElementById("listingTitle").value,description:document.getElementById("listingDescription").value,price:Number(document.getElementById("listingPrice").value),category:document.getElementById("listingCategory").value,country:document.getElementById("listingCountry").value,moq:Number(document.getElementById("listingMoq").value),unit:document.getElementById("listingUnit").value,leadTimeDays:Number(document.getElementById("listingLead").value),incoterm:document.getElementById("listingIncoterm").value};
+ try{const r=await fetch("/api/v1/listings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}),d=await r.json();if(!r.ok)throw Error(d.error||"Эълон сақланмади");marketFeedback("listingFeedback","Эълон жойланди.");await searchGlobalMarket();}catch(e){marketFeedback("listingFeedback",e.message);}
+}
+async function submitRFQ(){
+ if(!await loadAccountState())return marketFeedback("rfqFeedback","Аввал шахсий кабинетга киринг.");
+ const body={businessId:currentBizId,title:document.getElementById("rfqTitle").value,description:document.getElementById("rfqDescription").value,quantity:Number(document.getElementById("rfqQuantity").value),unit:document.getElementById("rfqUnit").value,deliveryCountry:document.getElementById("rfqDelivery").value,budget:document.getElementById("rfqBudget").value?Number(document.getElementById("rfqBudget").value):null,currency:"USD"};
+ try{const r=await fetch("/api/v1/marketplace/requests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}),d=await r.json();if(!r.ok)throw Error(d.error||"Сўров юборилмади");marketFeedback("rfqFeedback","Сўров жойланди. Ички сотувчилар таклиф юбора олади; ташқи биржаларга автоматик юбормайди.");}catch(e){marketFeedback("rfqFeedback",e.message);}
+}
 load();
 loadAIProviders();
 </script>
