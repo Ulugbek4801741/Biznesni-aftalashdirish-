@@ -162,6 +162,7 @@
  <div class="sectiongrid" style="margin-top:14px"><div class="card"><div class="cardhead"><h2>Глобал бозордан қидириш</h2><span>Ички B2B каталоги</span></div><input id="globalSearch" placeholder="Маҳсулот, хизмат ёки етказиб берувчи"><div class="formgrid"><div><label>Тури</label><select id="globalKind"><option value="">Барчаси</option><option value="product">Маҳсулот</option><option value="service">Хизмат</option></select></div><div><label>Мамлакат</label><input id="globalCountry" placeholder="Масалан: China"></div></div><button class="btn primary" onclick="searchGlobalMarket()">Қидириш</button><div id="globalResults" style="margin-top:12px"></div></div>
  <div class="card"><div class="cardhead"><h2>Халқаро харид сўрови (RFQ)</h2><span>Сотувчилар таклиф юборади</span></div><label>Нима керак?</label><input id="rfqTitle" placeholder="Масалан: 1 тонна кир ювиш кукуни"><label>Техник талаб ва тавсиф</label><textarea id="rfqDescription" rows="3" placeholder="Сифат, қадоқ, сертификат ва бошқа талаблар"></textarea><div class="formgrid"><div><label>Миқдор</label><input id="rfqQuantity" type="number" min="0.001" step="0.001" value="1"></div><div><label>Бирлик</label><input id="rfqUnit" value="тонна"></div></div><div class="formgrid"><div><label>Етказиш мамлакати</label><input id="rfqDelivery" value="Uzbekistan"></div><div><label>Бюджет (USD)</label><input id="rfqBudget" type="number" min="0" placeholder="Ихтиёрий"></div></div><button class="btn primary" onclick="submitRFQ()">Харид сўровини жойлаш</button><p id="rfqFeedback" class="sub"></p></div></div>
  <div class="card" style="margin-top:14px"><div class="cardhead"><h2>Халқаро биржалар ва B2B манбалари</h2><span>API ҳолати очиқ кўрсатилади</span></div><div id="globalSources" class="integrationgrid">Юкланмоқда…</div></div>
+ <div class="card" style="margin-top:14px"><div class="cardhead"><h2>Очиқ харид сўровлари</h2><button class="btn" onclick="loadOpenRFQs()">Янгилаш</button></div><div id="openRFQs">Юкланмоқда…</div></div>
 
 </section>
 \n<p class="foot">BIZNES AI MVP. Ro‘yxat, biznes kabineti, reja, e’lon va shaxsiy AI ulanishlari PostgreSQL ulanishi sozlangandan keyin to‘liq ishlaydi. Bank, CRM, ERP, soliq va to‘lov integratsiyalari alohida ruxsat hamda API sozlamasini talab qiladi.</p>
@@ -267,11 +268,20 @@ async function logoutAccount(){await fetch("/api/v1/logout",{method:"POST"});awa
 function marketFeedback(id,msg){const el=document.getElementById(id);if(el)el.textContent=msg;}
 async function loadMarketplace(){
  const ok=await loadAccountState();if(!ok){document.getElementById("marketListings").textContent="Аввал Шахсий кабинет бўлимида рўйхатдан ўтинг ёки киринг.";return;}
- await Promise.all([searchGlobalMarket(),loadGlobalSources()]);
+ await Promise.all([searchGlobalMarket(),loadGlobalSources(),loadOpenRFQs()]);
 }
 async function searchGlobalMarket(){
  const box=document.getElementById("globalResults");if(!box)return;box.textContent="Қидирилмоқда…";
  try{const q=new URLSearchParams({q:document.getElementById("globalSearch")?.value||"",kind:document.getElementById("globalKind")?.value||"",country:document.getElementById("globalCountry")?.value||""});const r=await fetch("/api/v1/marketplace/search?"+q),d=await r.json();if(!r.ok)throw Error(d.error||"Қидирув хатоси");box.innerHTML=d.listings.length?d.listings.map(x=>'<div class="integration"><div class="integrationlogo">'+(x.kind==="service"?"SV":"PR")+'</div><div><b>'+esc(x.title)+'</b><small>'+esc(x.seller)+' · '+esc(x.country||"")+' · MOQ '+esc(x.moq||1)+' '+esc(x.unit||"")+' · '+esc(x.lead_time_days||0)+' кун</small><small>'+esc(x.description||"")+'</small><b>'+esc(x.price)+' '+esc(x.currency)+'</b></div></div>').join(""):"Ҳозирча мос эълон йўқ.";}catch(e){box.textContent=e.message;}
+}
+async function loadOpenRFQs(){
+ const box=document.getElementById("openRFQs");if(!box)return;box.textContent="Сўровлар юкланмоқда…";
+ try{const r=await fetch("/api/v1/marketplace/requests/open"),d=await r.json();if(!r.ok)throw Error(d.error||"Сўровлар олинмади");box.innerHTML=d.requests.length?d.requests.map(x=>'<div class="integration"><div class="integrationlogo">RFQ</div><div style="flex:1;min-width:0"><b>'+esc(x.title)+'</b><small>'+esc(x.buyer_business)+' · '+esc(x.delivery_country||"")+' · '+esc(x.quantity)+' '+esc(x.unit)+'</small><small>'+esc(x.description)+'</small><small>Бюджет: '+(x.budget?esc(x.budget)+" "+esc(x.currency):"кўрсатилмаган")+'</small><div class="formgrid"><div><label>Бирлик нархи</label><input type="number" min="0" step="0.01" id="quotePrice-'+x.id+'" placeholder="USD"></div><div><label>Етказиш (кун)</label><input type="number" min="0" id="quoteDays-'+x.id+'" value="14"></div></div><button class="btn primary" onclick="sendRFQQuote(\''+x.id+'\')">Таклиф юбориш</button><small id="quoteFeedback-'+x.id+'"></small></div></div>').join(""):"Ҳозирча очиқ харид сўровлари йўқ.";}catch(e){box.textContent=e.message;}
+}
+async function sendRFQQuote(id){
+ if(!await loadAccountState())return;
+ const price=Number(document.getElementById("quotePrice-"+id).value),days=Number(document.getElementById("quoteDays-"+id).value);
+ try{const r=await fetch("/api/v1/marketplace/quotes",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({requestId:id,businessId:currentBizId,unitPrice:price,currency:"USD",leadTimeDays:days})}),d=await r.json();if(!r.ok)throw Error(d.error||"Таклиф юборилмади");document.getElementById("quoteFeedback-"+id).textContent="Таклиф юборилди.";}catch(e){document.getElementById("quoteFeedback-"+id).textContent=e.message;}
 }
 async function loadGlobalSources(){
  const box=document.getElementById("globalSources");if(!box)return;
