@@ -45,6 +45,11 @@ async function handle(req,res,url,ctx) {
     return out(res,201,{ok:true,request:r.rows[0],message:"Xarid so‘rovi BIZNES AI ichidagi sotuvchilarga ochildi. Tashqi birjalarga avtomatik yuborilmadi."}),true;
   }
 
+  if(m==="GET" && p==="/api/v1/marketplace/requests/open") {
+    const r=await pool.query("SELECT r.id,r.title,r.description,r.quantity,r.unit,r.target_country,r.delivery_country,r.budget,r.currency,r.deadline,r.created_at,b.name buyer_business FROM marketplace_requests r JOIN businesses b ON b.id=r.business_id WHERE r.status='open' AND r.buyer_user_id<>$1 ORDER BY r.created_at DESC LIMIT 100",[user.id]);
+    return out(res,200,{ok:true,requests:r.rows}),true;
+  }
+
   if(m==="GET" && p==="/api/v1/marketplace/requests/my") {
     const r=await pool.query("SELECT r.*,b.name buyer_business,(SELECT count(*) FROM marketplace_quotes q WHERE q.request_id=r.id) quote_count FROM marketplace_requests r JOIN businesses b ON b.id=r.business_id WHERE r.buyer_user_id=$1 ORDER BY r.created_at DESC LIMIT 100",[user.id]);
     const received=await pool.query("SELECT q.*,r.title request_title,r.quantity request_quantity,r.unit request_unit,b.name buyer_business FROM marketplace_quotes q JOIN marketplace_requests r ON r.id=q.request_id JOIN businesses b ON b.id=r.business_id WHERE r.seller_user_id=$1 ORDER BY q.created_at DESC LIMIT 100",[user.id]);
