@@ -1,6 +1,7 @@
 "use strict";
 const crypto=require("node:crypto");
 const {Pool}=require("pg");
+const globalMarketplace=require("./global-marketplace");
 const pool=process.env.DATABASE_URL?new Pool({connectionString:process.env.DATABASE_URL,ssl:process.env.PGSSLMODE==="disable"?false:{rejectUnauthorized:false},max:5,connectionTimeoutMillis:10000}):null;
 let ready=false,init=null;
 const ddl=[
@@ -14,6 +15,16 @@ const ddl=[
 "CREATE TABLE IF NOT EXISTS advertisements(id UUID PRIMARY KEY DEFAULT gen_random_uuid(),business_id UUID REFERENCES businesses(id) ON DELETE CASCADE,listing_id UUID REFERENCES listings(id) ON DELETE SET NULL,title TEXT NOT NULL,description TEXT DEFAULT '',status TEXT DEFAULT 'draft',created_at TIMESTAMPTZ DEFAULT now())",
 "CREATE TABLE IF NOT EXISTS marketplace_orders(id UUID PRIMARY KEY DEFAULT gen_random_uuid(),listing_id UUID REFERENCES listings(id),buyer_user_id UUID REFERENCES users(id),seller_business_id UUID REFERENCES businesses(id),quantity NUMERIC(12,2) CHECK(quantity>0),total NUMERIC(14,2),status TEXT DEFAULT 'pending',created_at TIMESTAMPTZ DEFAULT now())",
 "CREATE INDEX IF NOT EXISTS idx_memberships_user ON memberships(user_id)",
+"ALTER TABLE listings ADD COLUMN IF NOT EXISTS country TEXT DEFAULT 'Uzbekistan'",
+"ALTER TABLE listings ADD COLUMN IF NOT EXISTS moq NUMERIC(12,2) DEFAULT 1",
+"ALTER TABLE listings ADD COLUMN IF NOT EXISTS unit TEXT DEFAULT 'dona'",
+"ALTER TABLE listings ADD COLUMN IF NOT EXISTS lead_time_days INTEGER DEFAULT 0",
+"ALTER TABLE listings ADD COLUMN IF NOT EXISTS incoterm TEXT DEFAULT ''",
+"ALTER TABLE listings ADD COLUMN IF NOT EXISTS seller_verified BOOLEAN DEFAULT false",
+"CREATE TABLE IF NOT EXISTS marketplace_requests(id UUID PRIMARY KEY DEFAULT gen_random_uuid(),buyer_user_id UUID NOT NULL REFERENCES users(id),business_id UUID NOT NULL REFERENCES businesses(id),title TEXT NOT NULL,description TEXT NOT NULL,quantity NUMERIC(14,3) NOT NULL CHECK(quantity>0),unit TEXT NOT NULL DEFAULT 'dona',target_country TEXT DEFAULT '',delivery_country TEXT DEFAULT '',budget NUMERIC(14,2),currency TEXT DEFAULT 'USD',deadline DATE,status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','closed','cancelled')),created_at TIMESTAMPTZ DEFAULT now())",
+"CREATE TABLE IF NOT EXISTS marketplace_quotes(id UUID PRIMARY KEY DEFAULT gen_random_uuid(),request_id UUID NOT NULL REFERENCES marketplace_requests(id) ON DELETE CASCADE,seller_user_id UUID NOT NULL REFERENCES users(id),seller_business_id UUID NOT NULL REFERENCES businesses(id),unit_price NUMERIC(14,2) NOT NULL CHECK(unit_price>=0),currency TEXT NOT NULL DEFAULT 'USD',minimum_order NUMERIC(14,3) DEFAULT 0,lead_time_days INTEGER DEFAULT 0,incoterm TEXT DEFAULT '',notes TEXT DEFAULT '',status TEXT NOT NULL DEFAULT 'submitted' CHECK(status IN ('submitted','accepted','rejected')),created_at TIMESTAMPTZ DEFAULT now(),updated_at TIMESTAMPTZ DEFAULT now(),UNIQUE(request_id,seller_business_id))",
+"CREATE INDEX IF NOT EXISTS idx_marketplace_requests_open ON marketplace_requests(status,created_at DESC)",
+"CREATE INDEX IF NOT EXISTS idx_marketplace_quotes_request ON marketplace_quotes(request_id,created_at DESC)",
 "CREATE INDEX IF NOT EXISTS idx_listings_active ON listings(status,created_at DESC)"
 ];
 async function initDb(){if(!pool)throw Error("DATABASE_URL sozlanmagan. PostgreSQL serverga ulanmagan.");if(ready)return;if(!init)init=(async()=>{for(const sql of ddl)await pool.query(sql);ready=true})().catch(e=>{init=null;throw e});await init;}
@@ -43,6 +54,7 @@ async function handle(req,res,url){
  if(m==="POST"&&p==="/api/v1/login"){const b=await read(req),q=await pool.query("SELECT * FROM users WHERE email=$1",[String(b.email||"").trim().toLowerCase()]);if(!q.rows[0]||!await check(String(b.password||""),q.rows[0].password_hash))return out(res,401,{ok:false,error:"Email yoki parol noto‘g‘ri."}),true;setSession(res,sign({uid:q.rows[0].id,exp:Date.now()+864000000}));return out(res,200,{ok:true,user:{id:q.rows[0].id,email:q.rows[0].email,fullName:q.rows[0].full_name}}),true}
  if(m==="POST"&&p==="/api/v1/logout"){clearSession(res);return out(res,200,{ok:true}),true}
  const u=await current(req);if(!u)return out(res,401,{ok:false,error:"Tizimga kiring."}),true;
+ const marketplaceHandled=await globalMarketplace.handle(req,res,url,{pool,user:u,read,out,member});if(marketplaceHandled)return true;
  if(m==="GET"&&p==="/api/v1/me"){const q=await pool.query("SELECT b.id,b.name,m.role,m.permissions FROM memberships m JOIN businesses b ON b.id=m.business_id WHERE m.user_id=$1",[u.id]);return out(res,200,{ok:true,user:{id:u.id,email:u.email,fullName:u.full_name},businesses:q.rows}),true}
  if(m==="POST"&&p==="/api/v1/employees"){const b=await read(req),bid=String(b.businessId||""),r=await member(u.id,bid);if(!r||r.role!=="owner")return out(res,403,{ok:false,error:"Faqat egasi xodim huquqlarini boshqaradi."}),true;const q=await pool.query("SELECT id FROM users WHERE email=$1",[String(b.email||"").trim().toLowerCase()]);if(!q.rows[0])return out(res,404,{ok:false,error:"Xodim avval ro‘yxatdan o‘tsin."}),true;await pool.query("INSERT INTO memberships(business_id,user_id,role,permissions) VALUES($1,$2,$3,$4::jsonb) ON CONFLICT(business_id,user_id) DO UPDATE SET role=EXCLUDED.role,permissions=EXCLUDED.permissions",[bid,q.rows[0].id,["manager","employee"].includes(b.role)?b.role:"employee",JSON.stringify(Array.isArray(b.permissions)?b.permissions.slice(0,25):["view_dashboard"])]);return out(res,201,{ok:true}),true}
  if(m==="GET"&&p==="/api/v1/business"){const bid=url.searchParams.get("businessId"),r=await member(u.id,bid);if(!r)return out(res,403,{ok:false,error:"Ruxsat yo‘q."}),true;const [plans,listings,orders,staff]=await Promise.all([pool.query("SELECT * FROM business_plans WHERE business_id=$1 ORDER BY created_at DESC",[bid]),pool.query("SELECT * FROM listings WHERE business_id=$1 ORDER BY created_at DESC",[bid]),pool.query("SELECT o.*,l.title FROM marketplace_orders o JOIN listings l ON l.id=o.listing_id WHERE o.seller_business_id=$1 ORDER BY o.created_at DESC",[bid]),pool.query("SELECT u.email,u.full_name,m.role,m.permissions FROM memberships m JOIN users u ON u.id=m.user_id WHERE m.business_id=$1",[bid])]);return out(res,200,{ok:true,business:{id:bid,name:r.name,role:r.role},plans:plans.rows,listings:listings.rows,orders:orders.rows,employees:staff.rows}),true}
