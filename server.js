@@ -1,6 +1,7 @@
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
+const platform = require("./platform");
 
 const PORT = Number(process.env.PORT || 3000);
 const PUBLIC_DIR = path.join(__dirname, "public");
@@ -132,7 +133,8 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "OPTIONS") return send(res, 204, {});
   const url = new URL(req.url, "http://localhost");
   try {
-    if (req.method === "GET" && url.pathname === "/api/health") return send(res, 200, { ok: true, service: "BIZNES AI Factory Planner", version: "0.1.0", mode: "prototype-memory-only" });
+    if (await platform.handle(req, res, url)) return;
+    if (req.method === "GET" && url.pathname === "/api/health") return send(res, 200, { ok: true, service: "BIZNES AI", version: "0.2.0", mode: "multi-tenant-platform", database: await platform.health() });
     if (req.method === "GET" && url.pathname === "/api/dashboard") return send(res, 200, dashboard());
     if (req.method === "GET" && url.pathname === "/api/providers/status") return send(res, 200, { ok:true, providers:providerStatus() });
     if (req.method === "POST" && url.pathname === "/api/providers/chat") {
