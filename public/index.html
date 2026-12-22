@@ -23,6 +23,9 @@
   <button data-view="inventory"><span class="ico">▣</span>Ombor va xarid</button>
   <button data-view="sales"><span class="ico">↗</span>Savdo va buyurtmalar</button>
   <button data-view="global"><span class="ico">◎</span>Global bozor</button>
+  <button data-view="account"><span class="ico">♙</span>Shaxsiy kabinet</button>
+  <button data-view="planning"><span class="ico">▧</span>Biznes reja</button>
+  <button data-view="market"><span class="ico">▣</span>Onlayn savdo maydoni</button>
  </nav>
  <div class="navlabel">Avtomatlashtirish</div>
  <nav class="nav">
@@ -105,7 +108,55 @@
 </section>
 
 <section class="view" id="view-reports"><div class="pagehead"><div><div class="eyebrow">BIZNES TAHLILI</div><h1>Hisobotlar</h1><div class="sub">Operatsion, ishlab chiqarish va ta’minot bo‘yicha demo hisobotlar.</div></div><button class="btn" onclick="load()">↻ Yangilash</button></div><section class="card"><div class="cardhead"><h2>30 kunlik rejalashtirish xulosasi</h2><span>Serverdan hisoblanadi</span></div><div id="reportBody">Yuklanmoqda…</div></section></section>
-<p class="foot">BIZNES AI prototip versiyasi. Demo ma’lumotlar server xotirasida saqlanadi va qayta ishga tushganda yo‘qolishi mumkin. Hozircha PostgreSQL, haqiqiy AI, bank, CRM, ERP, supplier, soliq, to‘lov va PLC/SCADA integratsiyalari mavjud emas.</p>
+
+<section class="view" id="view-account">
+ <div class="pagehead"><div><div class="eyebrow">SHAXSIY KABINET</div><h1>Hisob va biznes boshqaruvi</h1><div class="sub">Biznes egasi, menejer va xodimlar uchun alohida huquqlar.</div></div></div>
+ <div class="sectiongrid">
+  <div class="card"><div class="cardhead"><h2>Ro‘yxatdan o‘tish / Kirish</h2><span id="authState">Holat tekshirilmoqda</span></div>
+   <div id="authForms">
+    <label>Email</label><input id="authEmail" type="email" placeholder="email@example.com">
+    <label>Ism-familiya (ro‘yxatdan o‘tishda)</label><input id="authName" placeholder="Ismingiz">
+    <label>Biznes nomi (ro‘yxatdan o‘tishda)</label><input id="authBusiness" placeholder="Biznes nomi">
+    <label>Parol (kamida 10 belgi)</label><input id="authPassword" type="password" placeholder="Parol">
+    <div class="actions"><button class="btn primary" onclick="authAction('register')">Ro‘yxatdan o‘tish</button><button class="btn" onclick="authAction('login')">Kirish</button></div>
+   </div><div id="accountInfo" class="sub"></div><button class="btn" id="logoutBtn" style="display:none" onclick="logoutAccount()">Chiqish</button>
+  </div>
+  <div class="card"><div class="cardhead"><h2>Xodim huquqlari</h2><span>Faqat biznes egasi</span></div>
+   <label>Xodim emaili</label><input id="staffEmail" type="email" placeholder="xodim@example.com">
+   <label>Lavozim</label><select id="staffRole"><option value="employee">Xodim</option><option value="manager">Menejer</option></select>
+   <button class="btn primary" onclick="addEmployee()">Xodimni biriktirish</button><p id="staffFeedback" class="sub"></p>
+  </div>
+ </div>
+ <div class="card" style="margin-top:14px"><div class="cardhead"><h2>Shaxsiy AI ulanishlari</h2><span>API kalit faqat sizning hisobingizda shifrlanadi</span></div>
+  <div class="formgrid"><div><label>AI provayder</label><select id="personalProvider"><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option><option value="claude">Anthropic Claude</option><option value="deepseek">DeepSeek</option></select></div><div><label>Model</label><input id="personalModel" placeholder="Model nomi"></div></div>
+  <label>Shaxsiy API kalit</label><input id="personalKey" type="password" autocomplete="off" placeholder="Kalitni shu yerga kiriting — chatga yubormang">
+  <button class="btn primary" onclick="savePersonalAI()">AI ulanishini saqlash</button><div id="personalAIList" class="sub" style="margin-top:10px"></div><p id="personalAIFeedback" class="sub"></p>
+ </div>
+</section>
+<section class="view" id="view-planning">
+ <div class="pagehead"><div><div class="eyebrow">RIVOJLANISH MARKAZI</div><h1>Biznes rejalashtirish</h1><div class="sub">Maqsad, budjet va muddatni biznes kabinetida saqlash.</div></div></div>
+ <div class="card"><label>Reja nomi</label><input id="planTitle" placeholder="Masalan: 2027-yilda savdoni oshirish">
+  <label>Maqsad va bajariladigan ishlar</label><textarea id="planGoal" rows="4" placeholder="Maqsad, bosqichlar va kutilgan natija"></textarea>
+  <div class="formgrid"><div><label>Budjet (UZS)</label><input id="planBudget" type="number" min="0" placeholder="0"></div><div><label>Muddat</label><input id="planDeadline" type="date"></div></div>
+  <button class="btn primary" onclick="saveBusinessPlan()">Biznes rejasini saqlash</button><p id="planFeedback" class="sub"></p><div id="planList"></div>
+ </div>
+</section>
+<section class="view" id="view-market">
+ <div class="pagehead"><div><div class="eyebrow">BIZNES MARKETPLACE</div><h1>Mahsulot va xizmatlar bozori</h1><div class="sub">Tovar, xizmat va reklama e’lonlarini joylashtirish hamda buyurtma olish.</div></div><button class="btn" onclick="loadMarketplace()">↻ Yangilash</button></div>
+ <div class="sectiongrid"><div class="card"><div class="cardhead"><h2>Yangi e’lon</h2><span>Sotuvchi kabineti</span></div>
+  <label>Turi</label><select id="listingKind"><option value="product">Mahsulot</option><option value="service">Xizmat</option></select>
+  <label>Nomi</label><input id="listingTitle" placeholder="Mahsulot yoki xizmat nomi">
+  <label>Tavsif</label><textarea id="listingDescription" rows="3" placeholder="Batafsil ma’lumot"></textarea>
+  <div class="formgrid"><div><label>Narxi</label><input id="listingPrice" type="number" min="0" placeholder="0"></div><div><label>Bo‘lim</label><input id="listingCategory" placeholder="Masalan: Texnika"></div></div>
+  <button class="btn primary" onclick="createListing()">E’lonni joylash</button><p id="listingFeedback" class="sub"></p>
+ </div><div class="card"><div class="cardhead"><h2>Reklama joylash</h2><span>Reklama qoralamasi</span></div>
+  <label>Reklama sarlavhasi</label><input id="adTitle" placeholder="Maxsus taklif">
+  <label>Reklama matni</label><textarea id="adDescription" rows="3" placeholder="Taklif tafsilotlari"></textarea>
+  <button class="btn primary" onclick="createAdvertisement()">Reklamani saqlash</button><p id="adFeedback" class="sub"></p>
+ </div></div>
+ <div class="card" style="margin-top:14px"><div class="cardhead"><h2>Faol e’lonlar</h2><span id="marketCount">Yuklanmoqda</span></div><div id="marketListings" class="integrationgrid"></div></div>
+</section>
+\n<p class="foot">BIZNES AI platformasi. PostgreSQL ulanishi sozlangach foydalanuvchi va biznes ma’lumotlari doimiy saqlanadi.  Demo ma’lumotlar server xotirasida saqlanadi va qayta ishga tushganda yo‘qolishi mumkin. Hozircha PostgreSQL, haqiqiy AI, bank, CRM, ERP, supplier, soliq, to‘lov va PLC/SCADA integratsiyalari mavjud emas.</p>
 </main>
 </div>
 <nav class="mobilebar"><button class="active" data-view="overview"><span>▦</span>Bosh sahifa</button><button data-view="production"><span>⚙</span>Ishlab chiqarish</button><button data-view="inventory"><span>▣</span>Ombor</button><button data-view="assistant"><span>✦</span>AI chat</button><button data-view="integrations"><span>⛓</span>Ulash</button></nav>
