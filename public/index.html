@@ -130,7 +130,7 @@
  <div class="card" style="margin-top:14px"><div class="cardhead"><h2>Shaxsiy AI ulanishlari</h2><span>API kalit faqat sizning hisobingizda shifrlanadi</span></div>
   <div class="formgrid"><div><label>AI provayder</label><select id="personalProvider"><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option><option value="claude">Anthropic Claude</option><option value="deepseek">DeepSeek</option></select></div><div><label>Model</label><input id="personalModel" placeholder="Model nomi"></div></div>
   <label>Shaxsiy API kalit</label><input id="personalKey" type="password" autocomplete="off" placeholder="Kalitni shu yerga kiriting — chatga yubormang">
-  <button class="btn primary" onclick="savePersonalAI()">AI ulanishini saqlash</button><div id="personalAIList" class="sub" style="margin-top:10px"></div><p id="personalAIFeedback" class="sub"></p>
+  <button class="btn primary" onclick="savePersonalAI()">AI ulanishini saqlash</button><label>AI bilan shaxsiy suhbat</label><textarea id="personalAIMessage" rows="3" placeholder="Savolingizni yozing"></textarea><button class="btn" onclick="sendPersonalAI()">AI ga yuborish</button><p id="personalAIReply" class="sub"></p><div id="personalAIList" class="sub" style="margin-top:10px"></div><p id="personalAIFeedback" class="sub"></p>
  </div>
 </section>
 <section class="view" id="view-planning">
