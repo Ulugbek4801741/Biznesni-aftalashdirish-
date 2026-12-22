@@ -22,7 +22,7 @@ async function handle(req,res,url,ctx) {
     const country=String(url.searchParams.get("country")||"").slice(0,80);
     const currency=String(url.searchParams.get("currency")||"").slice(0,8);
     const params=[]; let where=["l.status='active'"];
-    if(q){params.push("%"+q.replace(/[\\%_]/g,"\\$&")+"%");where.push("(l.title ILIKE $"+params.length+" ESCAPE '\\\\' OR l.description ILIKE $"+params.length+" ESCAPE '\\\\' OR b.name ILIKE $"+params.length+" ESCAPE '\\\\')");}
+    if(q){params.push("%"+q+"%");where.push("(l.title ILIKE $"+params.length+" OR l.description ILIKE $"+params.length+" OR b.name ILIKE $"+params.length+")");}
     if(kind==="product"||kind==="service"){params.push(kind);where.push("l.kind=$"+params.length);}
     if(category){params.push(category);where.push("l.category=$"+params.length);}
     if(country){params.push(country);where.push("l.country=$"+params.length);}
@@ -41,7 +41,7 @@ async function handle(req,res,url,ctx) {
     if(!role||!["owner","manager"].includes(role.role)) return out(res,403,{ok:false,error:"Faqat biznes egasi yoki menejer xarid so‘rovi yarata oladi."}),true;
     if(title.length<3||description.length<10||!Number.isFinite(quantity)||quantity<=0) return out(res,400,{ok:false,error:"Mahsulot nomi, kamida 10 belgili tavsif va musbat miqdor kiriting."}),true;
     const r=await pool.query("INSERT INTO marketplace_requests(buyer_user_id,business_id,title,description,quantity,unit,target_country,delivery_country,budget,currency,deadline,status) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'open') RETURNING *",
-      [user.id,businessId,title.slice(0,180),description.slice(0,4000),quantity,unit,String(b.targetCountry||"").slice(0,80),String(b.deliveryCountry||"").slice(0,80),b.budget==null?null:Math.max(0,Number(b.budget)||0),String(b.currency||"USD").slice(0,8),b.deadline||null]);
+      [user.id,businessId,title.slice(0,180),description.slice(0,4000),quantity,unit,String(b.targetCountry||"").slice(0,80),String(b.deliveryCountry||"").slice(0,80),b.budget==null||b.budget===""?null:(Number.isFinite(Number(b.budget))?Math.max(0,Number(b.budget)):null),String(b.currency||"USD").slice(0,8),b.deadline||null]);
     return out(res,201,{ok:true,request:r.rows[0],message:"Xarid so‘rovi BIZNES AI ichidagi sotuvchilarga ochildi. Tashqi birjalarga avtomatik yuborilmadi."}),true;
   }
 
@@ -54,6 +54,14 @@ async function handle(req,res,url,ctx) {
     const r=await pool.query("SELECT r.*,b.name buyer_business,(SELECT count(*) FROM marketplace_quotes q WHERE q.request_id=r.id) quote_count FROM marketplace_requests r JOIN businesses b ON b.id=r.business_id WHERE r.buyer_user_id=$1 ORDER BY r.created_at DESC LIMIT 100",[user.id]);
     const received=await pool.query("SELECT q.*,r.title request_title,r.quantity request_quantity,r.unit request_unit,b.name buyer_business FROM marketplace_quotes q JOIN marketplace_requests r ON r.id=q.request_id JOIN businesses b ON b.id=r.business_id WHERE r.seller_user_id=$1 ORDER BY q.created_at DESC LIMIT 100",[user.id]);
     return out(res,200,{ok:true,created:r.rows,received}),true;
+  }
+
+  if(m==="GET" && p.startsWith("/api/v1/marketplace/requests/") && p.endsWith("/quotes")) {
+    const id=p.split("/")[5];
+    const owner=await pool.query("SELECT id FROM marketplace_requests WHERE id=$1 AND buyer_user_id=$2",[id,user.id]);
+    if(!owner.rowCount)return out(res,404,{ok:false,error:"Харид сўрови топилмади."}),true;
+    const q=await pool.query("SELECT q.*,b.name seller_business FROM marketplace_quotes q JOIN businesses b ON b.id=q.seller_business_id WHERE q.request_id=$1 ORDER BY q.unit_price ASC,q.created_at ASC",[id]);
+    return out(res,200,{ok:true,quotes:q.rows}),true;
   }
 
   if(m==="POST" && p==="/api/v1/marketplace/quotes") {
