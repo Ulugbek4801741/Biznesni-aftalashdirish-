@@ -176,6 +176,10 @@ const server = http.createServer(async (req, res) => {
       state.productionPlans.push(record);
       return send(res, 201, { ok: true, plan: record, message: "Reja qoralama sifatida saqlandi. Tasdiqsiz ishlab chiqarish yoki xarid boshlanmaydi." });
     }
+    if (req.method === "GET" && (url.pathname === "/engine" || url.pathname === "/engine/")) {
+      const html = fs.readFileSync(path.join(PUBLIC_DIR, "engine.html"), "utf8");
+      return send(res, 200, html, "text/html; charset=utf-8");
+    }
     if (req.method === "GET" && url.pathname === "/") {
       const html = fs.readFileSync(path.join(PUBLIC_DIR, "index.html"), "utf8");
       return send(res, 200, html, "text/html; charset=utf-8");
